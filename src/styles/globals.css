@@ -1,0 +1,318 @@
+@import 'tailwindcss';
+
+/* Autonomic design system on Tailwind. Every value below is copied from the design system tokens (ds.css),
+   so Tailwind utilities and shadcn components render exactly like the admin platform. Sizes are multiples of 2px. */
+
+:root {
+  /* Brand green (primary) */
+  --g-950: #01130f;
+  --g-900: #022721;
+  --g-800: #06352c;
+  --g-700: #0e7a52;
+  --g-600: #169d69;
+  --g-300: #4fd1a0;
+  --g-200: #8fefca;
+  --g-100: #c6f5e2;
+  --g-50: #edfcf7;
+  /* Brand purple (secondary, from the logo butterfly); the b- names are kept so nothing breaks */
+  --b-950: #020a1d;
+  --b-800: #2a1745;
+  --b-700: #45246c;
+  --b-600: #6236a0;
+  --b-500: #4a2d73;
+  --b-300: #a58bc9;
+  --b-150: #dccdf0;
+  --b-100: #efe9f7;
+  --b-25: #f6f2fb;
+  /* Neutrals */
+  --n-0: #ffffff;
+  --n-25: #fafaf8;
+  --n-50: #f1f3f2;
+  --n-100: #e6e9e8;
+  --n-200: #d2d7d6;
+  --n-300: #b3b9bf;
+  --n-400: #7d8494;
+  --n-600: #4f596d;
+  --n-900: #020a1d;
+  /* Support */
+  --teal-600: #0e9aa7;
+  --teal-50: #e8f8f9;
+  /* Semantic */
+  --success: #0e7a52;
+  --success-bg: #edfcf7;
+  --success-line: #c6f5e2;
+  --info: #6236a0;
+  --info-bg: #f6f2fb;
+  --info-line: #dccdf0;
+  --warning: #c2410c;
+  --warning-bg: #fff3ec;
+  --warning-line: #fed2bc;
+  --danger: #c42b2b;
+  --danger-bg: #fdf0f0;
+  --danger-line: #f6c9c9;
+
+  /* Roles */
+  --page: var(--n-25);
+  --surface: var(--n-0);
+  --surface-2: var(--n-50);
+  --mist: #eff5f1;
+  --ink: var(--n-900);
+  --ink-2: var(--n-600);
+  --ink-3: var(--n-400);
+  --line: rgba(2, 10, 29, 0.1);
+  --line-2: rgba(2, 10, 29, 0.06);
+  --line-strong: rgba(2, 10, 29, 0.18);
+  --accent: var(--g-700);
+  --focus: rgba(22, 157, 105, 0.4);
+
+  --cta: linear-gradient(180deg, rgba(143, 239, 202, 0.28) 0%, rgba(2, 39, 33, 0.28) 100%), #0e7a52;
+  --cta-border: #0a5c3e;
+  --cta-blue:
+    linear-gradient(180deg, rgba(186, 160, 222, 0.24) 0%, rgba(69, 36, 108, 0.24) 100%), #4a2d73;
+  --forest: linear-gradient(180deg, #01130f 0%, #05302a 60%, #0b3d33 100%);
+  --aw-grad: linear-gradient(180deg, #020a1d 0%, #2a1745 62%, #4a2d73 100%);
+
+  /* Type */
+
+  /* Space (2px base) */
+  --s-2: 2px;
+  --s-4: 4px;
+  --s-6: 6px;
+  --s-8: 8px;
+  --s-10: 10px;
+  --s-12: 12px;
+  --s-16: 16px;
+  --s-20: 20px;
+  --s-24: 24px;
+  --s-32: 32px;
+  --s-40: 40px;
+  --s-48: 48px;
+  --s-56: 56px;
+  --s-64: 64px;
+  --s-80: 80px;
+  --s-96: 96px;
+  --s-128: 128px;
+
+  /* Radius */
+  --r-4: 4px;
+  --r-6: 6px;
+  --r-8: 8px;
+  --r-10: 10px;
+  --r-12: 12px;
+  --r-16: 16px;
+  --r-24: 24px;
+  --r-full: 999px;
+
+  /* Control heights */
+  --h-sm: 32px;
+  --h-md: 40px;
+  --h-lg: 48px;
+  --h-xl: 52px;
+
+  /* Elevation */
+  --e-0: none;
+  --e-1: 0 2px 2px rgba(2, 10, 29, 0.04);
+  --e-2: 0 2px 4px rgba(2, 10, 29, 0.04), 0 12px 24px -12px rgba(2, 10, 29, 0.16);
+  --e-3: 0 2px 4px rgba(2, 10, 29, 0.04), 0 24px 48px -24px rgba(2, 10, 29, 0.24);
+  --e-4: 0 4px 8px rgba(2, 10, 29, 0.06), 0 40px 80px -32px rgba(2, 10, 29, 0.36);
+
+  /* Motion */
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+  --ease: cubic-bezier(0.21, 0.47, 0.32, 0.98);
+  --font: var(--font-aeonik), 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+
+  /* shadcn variables, mapped to the design system */
+  --background: var(--page);
+  --foreground: var(--ink);
+  --card: var(--surface);
+  --card-foreground: var(--ink);
+  --popover: var(--surface);
+  --popover-foreground: var(--ink);
+  --primary: var(--g-700);
+  --primary-foreground: #fff;
+  --secondary: var(--surface);
+  --secondary-foreground: var(--ink);
+  --muted: var(--n-50);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--n-50);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--focus);
+  --radius: 10px;
+}
+
+@theme inline {
+  --font-sans: var(--font);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-line-strong: var(--line-strong);
+  --color-hair: rgba(2, 10, 29, 0.045);
+  --color-g-950: var(--g-950);
+  --color-g-900: var(--g-900);
+  --color-g-800: var(--g-800);
+  --color-g-700: var(--g-700);
+  --color-g-600: var(--g-600);
+  --color-g-300: var(--g-300);
+  --color-g-200: var(--g-200);
+  --color-g-100: var(--g-100);
+  --color-g-50: var(--g-50);
+  --color-b-800: var(--b-800);
+  --color-b-700: var(--b-700);
+  --color-b-600: var(--b-600);
+  --color-b-300: var(--b-300);
+  --color-b-150: var(--b-150);
+  --color-b-100: var(--b-100);
+  --color-b-25: var(--b-25);
+  --color-n-0: var(--n-0);
+  --color-n-25: var(--n-25);
+  --color-n-50: var(--n-50);
+  --color-n-100: var(--n-100);
+  --color-n-200: var(--n-200);
+  --color-n-300: var(--n-300);
+  --color-n-400: var(--n-400);
+  --color-n-600: var(--n-600);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-line: var(--success-line);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-info-line: var(--info-line);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-line: var(--warning-line);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-line: var(--danger-line);
+
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-10: 10px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+
+  --shadow-e1: var(--e-1);
+  --shadow-e2: var(--e-2);
+  --shadow-e3: var(--e-3);
+  --shadow-e4: var(--e-4);
+
+  --ease-brand: var(--ease);
+}
+
+@theme {
+  /* Type scale of the design system: 12/20, 14/22, 16/24, 20/28, 32/40 */
+  --text-12: 12px;
+  --text-12--line-height: 20px;
+  --text-14: 14px;
+  --text-14--line-height: 22px;
+  --text-16: 16px;
+  --text-16--line-height: 24px;
+  --text-20: 20px;
+  --text-20--line-height: 28px;
+  --text-32: 32px;
+  --text-32--line-height: 40px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--page);
+  }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--ink-3);
+    opacity: 1;
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--n-100) transparent;
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: 6px;
+    background: var(--n-100);
+  }
+}
+@utility scroll-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes ds-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes ds-slide {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+@keyframes ds-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ds-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
