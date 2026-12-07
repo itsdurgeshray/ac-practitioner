@@ -1,6 +1,6 @@
 import type { Client, InventoryItem, PlanLine, Practitioner, State, TestItem } from '@/lib/types';
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 const R = (rands: number) => Math.round(rands * 100);
 const day = 86_400_000;
@@ -22,8 +22,8 @@ export const PRACTITIONERS: Practitioner[] = [
   },
   {
     id: 'PX-2',
-    name: 'Dr B. Ngoie',
-    email: 'ngoie@autonomicwellness.co.za',
+    name: 'Doctor',
+    email: 'doctor@autonomicwellness.co.za',
     role: 'Doctor',
     title: 'Medical doctor',
   },
@@ -286,7 +286,7 @@ export function seedState(): State {
     practitioners: PRACTITIONERS,
     tests: TESTS,
     inventory: INVENTORY,
-    settings: { ngoieApprovesTests: false, callMinutes: 90, scriptBy: 'Dr Ngoie' },
+    settings: { ngoieApprovesTests: false, callMinutes: 90, scriptBy: 'Doctor' },
     read: [],
     busy: {
       'PX-1': [
@@ -477,7 +477,7 @@ export function seedState(): State {
               },
             ],
             draft: { overview: '', lines: [] },
-            status: 'With Dr Ngoie',
+            status: 'With the doctor',
           },
           sessions: [
             { id: 'S-5', by: 'Danielle', kind: 'Lifestyle', at: rel(-6, 10), status: 'Done' },

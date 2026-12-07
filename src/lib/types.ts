@@ -112,7 +112,7 @@ export type Client = {
   };
   tests: {
     ids: string[];
-    status: 'Draft' | 'Awaiting Dr Ngoie' | 'Quoted' | 'Paid';
+    status: 'Draft' | 'Awaiting the doctor' | 'Quoted' | 'Paid';
     quoteRef?: string;
     adminFallback?: boolean;
     sentAt?: string;
@@ -121,7 +121,7 @@ export type Client = {
   plan: {
     versions: PlanVersion[];
     draft: { overview: string; lines: PlanLine[] };
-    status: 'Draft' | 'With Dr Ngoie' | 'Returned' | 'Approved';
+    status: 'Draft' | 'With the doctor' | 'Returned' | 'Approved';
   };
   prescriptions: Rx[];
   reviewCall: {
@@ -154,7 +154,7 @@ export type State = {
   settings: {
     ngoieApprovesTests: boolean;
     callMinutes: 60 | 90;
-    scriptBy: 'Dr Ngoie' | 'Justin' | 'Both';
+    scriptBy: 'Doctor' | 'Coach' | 'Both';
   };
   read: string[];
 };

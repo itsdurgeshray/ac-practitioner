@@ -127,7 +127,7 @@ export function ClientWorkspace({ id }: { id: string }) {
       {openConcerns > 0 && (
         <Alert
           tone="danger"
-          title={`${openConcerns} open medical concern${openConcerns > 1 ? 's' : ''} for Dr Ngoie`}
+          title={`${openConcerns} open medical concern${openConcerns > 1 ? 's' : ''} for the doctor`}
           className="mb-4"
           action={
             <button
@@ -260,7 +260,7 @@ function NextStep({
     if (c.reviewCall.status === 'To book') return btn('Book the review call', 'call');
   }
   if (me.role === 'Doctor') {
-    if (c.tests.status === 'Awaiting Dr Ngoie') return btn('Approve tests', 'tests');
+    if (c.tests.status === 'Awaiting the doctor') return btn('Approve tests', 'tests');
     if (stage === 'Medical review') return btn('Review the plan', 'review');
     if (c.reviewCall.status === 'Booked') return btn('Open the review call', 'call');
   }
@@ -321,7 +321,7 @@ function Side({ c, children }: { c: Client; children?: React.ReactNode }) {
 
 const SPLIT = 'grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_360px]';
 
-/* ---------- P1 · Intake and discovery ---------- */
+/* ---------- Intake and discovery ---------- */
 
 function IntakeTab({ c, me }: { c: Client; me: Practitioner }) {
   const [prep, setPrep] = useState(c.prepNotes);
@@ -362,7 +362,7 @@ function IntakeTab({ c, me }: { c: Client; me: Practitioner }) {
           <CardHeader>
             <CardTitle>Preparation</CardTitle>
             <CardDescription>
-              Justin prepares from the intake answers before the discovery call
+              The coach prepares from the intake answers before the discovery call
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
@@ -489,7 +489,7 @@ function IntakeTab({ c, me }: { c: Client; me: Practitioner }) {
             </>
           ) : (
             <CardContent>
-              <p className="text-14 text-ink-3">Justin records the outcome after the call.</p>
+              <p className="text-14 text-ink-3">The coach records the outcome after the call.</p>
             </CardContent>
           )}
         </Card>
@@ -499,7 +499,7 @@ function IntakeTab({ c, me }: { c: Client; me: Practitioner }) {
   );
 }
 
-/* ---------- P2 · Tests ---------- */
+/* ---------- Tests ---------- */
 
 function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
   const [sendBack, setSendBack] = useState(false);
@@ -509,7 +509,7 @@ function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
         <Empty
           icon="i-test-tube"
           title="Tests come after the discovery call"
-          body="When the client proceeds, Justin picks the tests here."
+          body="When the client proceeds, the coach picks the tests here."
         />
       </Card>
     );
@@ -520,9 +520,9 @@ function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
   return (
     <div className={SPLIT}>
       <div className="flex min-w-0 flex-col gap-4">
-        {c.tests.status === 'Awaiting Dr Ngoie' && (
-          <Alert tone="warning" title="Waiting for Dr Ngoie to approve the tests">
-            Dr Ngoie approving tests is switched on in workflow settings.
+        {c.tests.status === 'Awaiting the doctor' && (
+          <Alert tone="warning" title="Waiting for the doctor to approve the tests">
+            The doctor approving tests is switched on in workflow settings.
           </Alert>
         )}
         <Card>
@@ -608,7 +608,7 @@ function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
                   disabled={!c.tests.ids.length}
                   onClick={() => done(act.sendTests(c.id))}
                 >
-                  {s.settings.ngoieApprovesTests ? 'Send to Dr Ngoie' : 'Send quote to client'}
+                  {s.settings.ngoieApprovesTests ? 'Send to the doctor' : 'Send quote to client'}
                 </Button>
                 <Button
                   variant="ghost"
@@ -620,7 +620,7 @@ function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
                 </Button>
               </>
             )}
-            {me.role === 'Doctor' && c.tests.status === 'Awaiting Dr Ngoie' && (
+            {me.role === 'Doctor' && c.tests.status === 'Awaiting the doctor' && (
               <div className="flex gap-2">
                 <Button variant="dangerSoft" className="flex-1" onClick={() => setSendBack(true)}>
                   Send back
@@ -658,8 +658,8 @@ function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
       <Confirm
         open={sendBack}
         onOpenChange={setSendBack}
-        title="Send the tests back to Justin?"
-        intro="Justin sees your reason and changes the selection."
+        title="Send the tests back to the coach?"
+        intro="The coach sees your reason and changes the selection."
         confirmLabel="Send back"
         tone="warning"
         icon="i-arrow-u-up-left"
@@ -670,7 +670,7 @@ function TestsTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
   );
 }
 
-/* ---------- P3 · Findings and plan ---------- */
+/* ---------- Findings and plan ---------- */
 
 const WEEKS = [4, 8, 12, 16, 24];
 const APPLICATION: PlanLine['application'][] = [
@@ -702,7 +702,7 @@ function PlanTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
       </Card>
     );
   const locked =
-    me.role !== 'Coach' || c.plan.status === 'With Dr Ngoie' || c.plan.status === 'Approved';
+    me.role !== 'Coach' || c.plan.status === 'With the doctor' || c.plan.status === 'Approved';
   const shown =
     locked && latestVersion(c)
       ? { overview: latestVersion(c)!.overview, lines: latestVersion(c)!.lines }
@@ -741,13 +741,13 @@ function PlanTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
         {returned && (
           <Alert
             tone="danger"
-            title={`Dr Ngoie ${returned.decision === 'Rejected' ? 'rejected' : 'asked for amendments to'} version ${returned.n}`}
+            title={`The doctor ${returned.decision === 'Rejected' ? 'rejected' : 'asked for amendments to'} version ${returned.n}`}
           >
             {returned.reason}
           </Alert>
         )}
-        {c.plan.status === 'With Dr Ngoie' && (
-          <Alert tone="info" title={`Version ${latestVersion(c)?.n} is with Dr Ngoie`}>
+        {c.plan.status === 'With the doctor' && (
+          <Alert tone="info" title={`Version ${latestVersion(c)?.n} is with the doctor`}>
             The plan is locked until the medical review is done.
           </Alert>
         )}
@@ -949,7 +949,7 @@ function PlanTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
               }}
             >
               <Ico name="i-paper-plane-tilt" />
-              Submit to Dr Ngoie
+              Submit to the doctor
             </Button>
           </div>
         )}
@@ -1003,7 +1003,7 @@ function Markers({ c }: { c: Client }) {
   );
 }
 
-/* ---------- P4 · Medical review ---------- */
+/* ---------- Medical review ---------- */
 
 function ReviewTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
   const [decision, setDecision] = useState<Decision | null>(null);
@@ -1015,11 +1015,11 @@ function ReviewTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
         <Empty
           icon="i-stethoscope"
           title="No plan submitted yet"
-          body="Dr Ngoie reviews the findings, raw lab data and plan once Justin submits them."
+          body="The doctor reviews the findings, raw lab data and plan once the coach submits them."
         />
       </Card>
     );
-  const pending = c.plan.status === 'With Dr Ngoie' && me.role === 'Doctor';
+  const pending = c.plan.status === 'With the doctor' && me.role === 'Doctor';
   return (
     <div className={SPLIT}>
       <div className="flex min-w-0 flex-col gap-4">
@@ -1032,9 +1032,9 @@ function ReviewTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
           <CardHeader>
             <div>
               <CardTitle>Plan version {v.n}</CardTitle>
-              <CardDescription>Submitted by Justin {dateTime(v.submittedAt)}</CardDescription>
+              <CardDescription>Submitted by the coach {dateTime(v.submittedAt)}</CardDescription>
             </div>
-            <Status value={v.decision ?? 'With Dr Ngoie'} />
+            <Status value={v.decision ?? 'With the doctor'} />
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <Quote cite="Overview of findings">{v.overview}</Quote>
@@ -1056,7 +1056,7 @@ function ReviewTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
           <CardHeader>
             <CardTitle>Prescriptions</CardTitle>
             <CardDescription>
-              Dr Ngoie prescribes compounded medication, peptides and scheduled medicines
+              The doctor prescribes compounded medication, peptides and scheduled medicines
             </CardDescription>
             {me.role === 'Doctor' && (
               <Button size="sm" onClick={() => setRx(true)}>
@@ -1183,8 +1183,8 @@ function DecideDialog({
       }
       intro={
         decision === 'Accepted'
-          ? 'Approved by both of you. The review call unlocks and Justin can book it.'
-          : 'Justin is notified with your reason and submits a new version.'
+          ? 'Approved by both of you. The review call unlocks and the coach can book it.'
+          : 'The coach is notified with your reason and submits a new version.'
       }
       confirmLabel={
         decision === 'Accepted'
@@ -1293,7 +1293,7 @@ function RxDialog({
   );
 }
 
-/* ---------- P5 · Review call ---------- */
+/* ---------- Review call ---------- */
 
 function CallTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
   const [at, setAt] = useState('');
@@ -1309,7 +1309,7 @@ function CallTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
         <Empty
           icon="i-lock-simple"
           title="The review call is locked"
-          body="It unlocks when Dr Ngoie accepts the plan, so both practitioners have approved it."
+          body="It unlocks when the doctor accepts the plan, so both practitioners have approved it."
         />
       </Card>
     );
@@ -1355,8 +1355,8 @@ function CallTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
                                   : x.justinBusy && x.ngoieBusy
                                     ? 'Both busy'
                                     : x.justinBusy
-                                      ? 'Justin is busy'
-                                      : 'Dr Ngoie is busy'
+                                      ? 'The coach is busy'
+                                      : 'The doctor is busy'
                               }
                               onClick={() => (setAt(x.at), setError(undefined))}
                               className={cn(
@@ -1379,7 +1379,7 @@ function CallTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
                 </div>
               </div>
               <p className="text-12 text-ink-3">
-                Struck-through times are when Justin or Dr Ngoie is busy. Hover to see who.
+                Struck-through times are when the coach or the doctor is busy. Hover to see who.
               </p>
               <FormError error={error} />
             </CardContent>
@@ -1410,12 +1410,12 @@ function CallTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
               <Timeline
                 items={[
                   {
-                    title: 'Dr Ngoie: first half hour, scripted',
+                    title: 'The doctor: first half hour, scripted',
                     at: `Medical findings and the plan · script by ${s.settings.scriptBy}`,
                     done: rc.status === 'Done',
                   },
                   {
-                    title: 'Justin: pathophysiological insight',
+                    title: 'The coach: pathophysiological insight',
                     at: 'Why the plan works for this client',
                     done: rc.status === 'Done',
                   },
@@ -1526,7 +1526,7 @@ function CallTab({ c, me, s }: { c: Client; me: Practitioner; s: State }) {
   );
 }
 
-/* ---------- P6 · Coaching track ---------- */
+/* ---------- Coaching track ---------- */
 
 const CASPIAN = ['Sleep rhythm', 'Meal timing', 'Light exposure', 'Activity rhythm'];
 
@@ -1553,7 +1553,7 @@ function CoachingTab({ c, me }: { c: Client; me: Practitioner }) {
             <div>
               <CardTitle>Sessions</CardTitle>
               <CardDescription>
-                Danielle: weekly lifestyle · Justin: fortnightly preventative medicine
+                The lifestyle coach: weekly lifestyle · the coach: fortnightly preventative medicine
               </CardDescription>
             </div>
             <div className="flex gap-2">
@@ -1664,7 +1664,7 @@ function CoachingTab({ c, me }: { c: Client; me: Practitioner }) {
           <CardHeader>
             <div>
               <CardTitle>Medical concerns</CardTitle>
-              <CardDescription>Go to Dr Ngoie</CardDescription>
+              <CardDescription>Go to the doctor</CardDescription>
             </div>
             {me.role !== 'Doctor' && (
               <Button size="sm" variant="dangerSoft" onClick={() => setConcern(true)}>
@@ -1692,7 +1692,7 @@ function CoachingTab({ c, me }: { c: Client; me: Practitioner }) {
                   <p className="text-14 mt-1.5">{k.text}</p>
                   {k.response && (
                     <div className="mt-2">
-                      <Quote cite={`Dr Ngoie · ${dateTime(k.answeredAt)}`}>{k.response}</Quote>
+                      <Quote cite={`The doctor · ${dateTime(k.answeredAt)}`}>{k.response}</Quote>
                     </div>
                   )}
                   {k.status === 'Open' && me.role === 'Doctor' && (
@@ -1719,7 +1719,7 @@ function CoachingTab({ c, me }: { c: Client; me: Practitioner }) {
         open={!!answer}
         onOpenChange={(o) => !o && setAnswer(null)}
         title="Respond to the concern"
-        intro="Your response goes to Justin and Danielle with the client record."
+        intro="Your response goes to the coach and the lifestyle coach with the client record."
         confirmLabel="Send response"
         tone="info"
         icon="i-stethoscope"
@@ -1758,7 +1758,9 @@ function BookSession({
             icon={<Ico name="i-calendar-blank" />}
             title={`Book a ${kind?.toLowerCase()} session`}
             description={
-              kind === 'Lifestyle' ? 'Weekly with Danielle.' : 'Fortnightly with Justin.'
+              kind === 'Lifestyle'
+                ? 'Weekly with the lifestyle coach.'
+                : 'Fortnightly with the coach.'
             }
           />
           <DialogBody>
@@ -1939,7 +1941,7 @@ function ConcernDialog({
             icon={<Ico name="i-warning-circle" />}
             tone="danger"
             title="Raise a medical concern"
-            description="It goes straight to Dr Ngoie with the client record."
+            description="It goes straight to the doctor with the client record."
           />
           <DialogBody>
             <Field label="How soon">
@@ -1966,7 +1968,7 @@ function ConcernDialog({
           <DialogFooter>
             <Button onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" variant="danger">
-              Send to Dr Ngoie
+              Send to the doctor
             </Button>
           </DialogFooter>
         </form>
@@ -1984,7 +1986,7 @@ function NotesTab({ c }: { c: Client }) {
       <CardHeader>
         <div>
           <CardTitle>Practitioner notes</CardTitle>
-          <CardDescription>Seen by Justin, Dr Ngoie and Danielle</CardDescription>
+          <CardDescription>Seen by the coach, the doctor and the lifestyle coach</CardDescription>
         </div>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">

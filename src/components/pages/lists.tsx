@@ -63,7 +63,7 @@ export function Today() {
       ? [
           {
             label: 'Plans to review',
-            value: s.clients.filter((c) => c.plan.status === 'With Dr Ngoie').length,
+            value: s.clients.filter((c) => c.plan.status === 'With the doctor').length,
             href: '/reviews',
           },
           {
@@ -101,8 +101,8 @@ export function Today() {
               href: '/clients',
             },
             {
-              label: 'With Dr Ngoie',
-              value: s.clients.filter((c) => c.plan.status === 'With Dr Ngoie').length,
+              label: 'With the doctor',
+              value: s.clients.filter((c) => c.plan.status === 'With the doctor').length,
               href: '/reviews',
             },
           ]
@@ -386,7 +386,7 @@ export function Reviews() {
   const [tab, setTab] = useState<'waiting' | 'returned' | 'approved'>('waiting');
   const lists = {
     waiting: s.clients.filter(
-      (c) => c.plan.status === 'With Dr Ngoie' || c.tests.status === 'Awaiting Dr Ngoie',
+      (c) => c.plan.status === 'With the doctor' || c.tests.status === 'Awaiting the doctor',
     ),
     returned: s.clients.filter((c) => c.plan.status === 'Returned'),
     approved: s.clients.filter((c) => c.plan.status === 'Approved'),
@@ -399,16 +399,16 @@ export function Reviews() {
         intro={
           me.role === 'Doctor'
             ? 'Plans and tests waiting for you. Accept, ask for amendments, or reject with a reason.'
-            : 'Where your plans are with Dr Ngoie.'
+            : 'Where your plans are with the doctor.'
         }
       />
       <Tabs value={tab} onValueChange={(v) => setTab(v as typeof tab)}>
         <TabsList>
           <TabsTrigger value="waiting" count={lists.waiting.length}>
-            Waiting for Dr Ngoie
+            Waiting for the doctor
           </TabsTrigger>
           <TabsTrigger value="returned" count={lists.returned.length}>
-            Returned to Justin
+            Returned to the coach
           </TabsTrigger>
           <TabsTrigger value="approved" count={lists.approved.length}>
             Approved
@@ -423,7 +423,7 @@ export function Reviews() {
               title="Nothing here"
               body={
                 tab === 'waiting'
-                  ? 'When Justin submits a plan it lands here for review.'
+                  ? 'When the coach submits a plan it lands here for review.'
                   : 'Nothing in this list right now.'
               }
             />
@@ -432,7 +432,7 @@ export function Reviews() {
           list.map((c) => {
             const v = latestVersion(c);
             const isTests =
-              c.tests.status === 'Awaiting Dr Ngoie' && c.plan.status !== 'With Dr Ngoie';
+              c.tests.status === 'Awaiting the doctor' && c.plan.status !== 'With the doctor';
             return (
               <Card key={c.id}>
                 <CardHeader>
@@ -449,19 +449,19 @@ export function Reviews() {
                       </CardTitle>
                       <CardDescription>
                         {isTests
-                          ? `${c.tests.ids.length} tests picked by Justin`
+                          ? `${c.tests.ids.length} tests picked by the coach`
                           : `Submitted ${relative(v!.submittedAt)}${v?.decidedAt ? ` · decided ${relative(v.decidedAt)}` : ''}`}
                       </CardDescription>
                     </div>
                   </div>
                   <Status
-                    value={isTests ? 'Awaiting Dr Ngoie' : (v?.decision ?? 'With Dr Ngoie')}
+                    value={isTests ? 'Awaiting the doctor' : (v?.decision ?? 'With the doctor')}
                   />
                 </CardHeader>
                 <CardContent className="flex flex-col gap-3 pt-4">
                   {!isTests && <p className="text-14 text-ink-2 line-clamp-2">{v?.overview}</p>}
                   {v?.reason && tab === 'returned' && (
-                    <Alert tone="danger" title="Dr Ngoie">
+                    <Alert tone="danger" title="The doctor">
                       {v.reason}
                     </Alert>
                   )}
@@ -504,7 +504,7 @@ export function Calls() {
     <>
       <PageHeader
         title="Review calls"
-        intro="After both practitioners approve the plan: one collective booking, Dr Ngoie's scripted half hour, Justin's insight, then consent."
+        intro="After both practitioners approve the plan: one collective booking, the doctor’s scripted half hour, the coach’s insight, then consent."
       />
       <DataTable
         rows={rows}
@@ -521,7 +521,7 @@ export function Calls() {
         empty={{
           icon: 'i-video-camera',
           title: 'No review calls',
-          body: 'A review call unlocks when Dr Ngoie accepts a plan.',
+          body: 'A review call unlocks when the doctor accepts a plan.',
         }}
         columns={[
           {
@@ -583,7 +583,7 @@ export function Concerns() {
         intro={
           me.role === 'Doctor'
             ? 'Concerns raised by the coaching team. Urgent ones first.'
-            : 'Concerns you and the team sent to Dr Ngoie.'
+            : 'Concerns you and the team sent to the doctor.'
         }
       />
       <DataTable
@@ -652,7 +652,7 @@ export function Calendar() {
             {
               c,
               at: c.reviewCall.at!,
-              by: 'Justin Maguire, Dr B. Ngoie',
+              by: 'Justin Maguire, Doctor',
               label: `Review call, ${c.reviewCall.minutes} minutes`,
               tab: 'call',
             },
@@ -796,7 +796,7 @@ export function Catalogue() {
               { value: 'sup', label: 'Supplements', test: (i) => i.kind === 'Supplement' },
               {
                 value: 'rx',
-                label: 'Prescribed by Dr Ngoie',
+                label: 'Prescribed by the doctor',
                 test: (i) => i.kind !== 'Supplement',
               },
             ]}
@@ -855,11 +855,11 @@ export function Settings() {
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>Does Dr Ngoie approve tests?</CardTitle>
-              <CardDescription>Open question on P2 · Justin: tests</CardDescription>
+              <CardTitle>Does the doctor approve tests?</CardTitle>
+              <CardDescription>Open question from the tests step</CardDescription>
             </div>
             <Switch
-              aria-label="Dr Ngoie approves tests"
+              aria-label="The doctor approves tests"
               checked={s.settings.ngoieApprovesTests}
               disabled={!canEdit}
               onCheckedChange={(v) => done(act.setSettings({ ngoieApprovesTests: v }))}
@@ -868,8 +868,8 @@ export function Settings() {
           <CardContent>
             <p className="text-14 text-ink-2">
               {s.settings.ngoieApprovesTests
-                ? 'On: Justin’s test selection goes to Dr Ngoie first. The quote is built when she approves.'
-                : 'Off: the quote builds itself as soon as Justin sends it.'}
+                ? 'On: The coach’s test selection goes to the doctor first. The quote is built when she approves.'
+                : 'Off: the quote builds itself as soon as the coach sends it.'}
             </p>
           </CardContent>
         </Card>
@@ -877,7 +877,7 @@ export function Settings() {
           <CardHeader>
             <div>
               <CardTitle>How long is the review call?</CardTitle>
-              <CardDescription>Open question on P5 · Review call</CardDescription>
+              <CardDescription>Open question from the review call step</CardDescription>
             </div>
             <Segmented
               label="Call length"
@@ -902,13 +902,13 @@ export function Settings() {
           <CardHeader>
             <div>
               <CardTitle>Who writes the call script?</CardTitle>
-              <CardDescription>Open question on P5 · Review call</CardDescription>
+              <CardDescription>Open question from the review call step</CardDescription>
             </div>
             <Segmented
               label="Script author"
               value={s.settings.scriptBy}
               onChange={(v) => canEdit && done(act.setSettings({ scriptBy: v }))}
-              options={['Dr Ngoie', 'Justin', 'Both'] as const}
+              options={['Doctor', 'Coach', 'Both'] as const}
             />
           </CardHeader>
           <CardContent>
@@ -917,7 +917,7 @@ export function Settings() {
             </p>
           </CardContent>
         </Card>
-        {!canEdit && <Alert tone="info" title="Only Justin and Dr Ngoie change these" />}
+        {!canEdit && <Alert tone="info" title="Only the coach and the doctor change these" />}
       </div>
     </>
   );

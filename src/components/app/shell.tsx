@@ -70,7 +70,7 @@ const NAV: { group: string; items: Item[] }[] = [
         roles: ['Coach', 'Doctor'],
         count: (s) =>
           s.clients.filter(
-            (c) => c.plan.status === 'With Dr Ngoie' || c.tests.status === 'Awaiting Dr Ngoie',
+            (c) => c.plan.status === 'With the doctor' || c.tests.status === 'Awaiting the doctor',
           ).length,
       },
       {

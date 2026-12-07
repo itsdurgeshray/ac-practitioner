@@ -98,7 +98,7 @@ const roleOnly = (who: Practitioner, role: Practitioner['role'], what: string) =
   who.role === role
     ? null
     : fail(
-        `Only ${role === 'Doctor' ? 'Dr Ngoie' : role === 'Coach' ? 'Justin' : 'Danielle'} can ${what}.`,
+        `Only ${role === 'Doctor' ? 'the doctor' : role === 'Coach' ? 'the coach' : 'the lifestyle coach'} can ${what}.`,
       );
 
 /* ---------- Derived ---------- */
@@ -109,7 +109,7 @@ export function stageOf(c: Client): Stage {
   if (c.tests.status !== 'Paid') return 'Tests';
   if (c.results.status === 'Waiting') return 'Awaiting results';
   if (c.plan.status === 'Draft' || c.plan.status === 'Returned') return 'Findings and plan';
-  if (c.plan.status === 'With Dr Ngoie') return 'Medical review';
+  if (c.plan.status === 'With the doctor') return 'Medical review';
   if (c.reviewCall.status !== 'Done') return 'Review call';
   return 'Coaching';
 }
@@ -194,7 +194,7 @@ export const act = {
     commit(d);
   },
 
-  /* P1 · New client */
+  /* New client */
   savePrep(id: string, notes: string): Result {
     return mutate((d, who) => {
       const deny = roleOnly(who, 'Coach', 'prepare the discovery call');
@@ -248,7 +248,7 @@ export const act = {
     });
   },
 
-  /* P2 · Tests */
+  /* Tests */
   setTests(id: string, ids: string[]): Result {
     return mutate((d, who) => {
       const deny = roleOnly(who, 'Coach', 'pick tests');
@@ -269,9 +269,9 @@ export const act = {
       if (!c.tests.ids.length) return fail('Pick at least one test.');
       if (c.tests.status !== 'Draft') return fail('The quote is already out.');
       if (d.settings.ngoieApprovesTests) {
-        c.tests.status = 'Awaiting Dr Ngoie';
-        log(d, who, id, 'Sent the test selection to Dr Ngoie');
-        return ok('Sent to Dr Ngoie to approve');
+        c.tests.status = 'Awaiting the doctor';
+        log(d, who, id, 'Sent the test selection to the doctor');
+        return ok('Sent to the doctor to approve');
       }
       c.tests = {
         ...c.tests,
@@ -296,12 +296,12 @@ export const act = {
     });
   },
   approveTests(id: string, approve: boolean, reason = ''): Result {
-    if (!approve && !reason.trim()) return fail('Tell Justin what to change.');
+    if (!approve && !reason.trim()) return fail('Tell the coach what to change.');
     return mutate((d, who) => {
       const deny = roleOnly(who, 'Doctor', 'approve tests');
       if (deny) return deny;
       const c = client(d, id);
-      if (!c || c.tests.status !== 'Awaiting Dr Ngoie')
+      if (!c || c.tests.status !== 'Awaiting the doctor')
         return fail('These tests are not waiting for you.');
       if (approve) {
         c.tests = {
@@ -320,8 +320,8 @@ export const act = {
         by: who.name,
         body: `Tests sent back: ${reason.trim()}`,
       });
-      log(d, who, id, 'Sent the tests back to Justin');
-      return ok('Sent back to Justin');
+      log(d, who, id, 'Sent the tests back to the coach');
+      return ok('Sent back to the coach');
     });
   },
   /** Stands in for the admin team marking the test invoice paid */
@@ -355,15 +355,15 @@ export const act = {
     });
   },
 
-  /* P3 · Findings and plan */
+  /* Findings and plan */
   saveDraft(id: string, overview: string, lines: PlanLine[]): Result {
     return mutate((d, who) => {
       const deny = roleOnly(who, 'Coach', 'write the plan');
       if (deny) return deny;
       const c = client(d, id);
       if (!c) return fail('Client not found.');
-      if (c.plan.status === 'With Dr Ngoie' || c.plan.status === 'Approved')
-        return fail('The plan is locked while Dr Ngoie has it.');
+      if (c.plan.status === 'With the doctor' || c.plan.status === 'Approved')
+        return fail('The plan is locked while the doctor has it.');
       c.plan.draft = { overview, lines };
       return ok('Draft saved');
     });
@@ -391,22 +391,22 @@ export const act = {
         lines: structuredClone(c.plan.draft.lines),
         submittedAt: now(),
       });
-      c.plan.status = 'With Dr Ngoie';
-      log(d, who, id, `Submitted plan version ${n} to Dr Ngoie`);
-      return ok(`Version ${n} sent to Dr Ngoie for medical review`);
+      c.plan.status = 'With the doctor';
+      log(d, who, id, `Submitted plan version ${n} to the doctor`);
+      return ok(`Version ${n} sent to the doctor for medical review`);
     });
   },
 
-  /* P4 · Medical review */
+  /* Medical review */
   decide(id: string, decision: Decision, reason: string): Result {
     if (decision !== 'Accepted' && !reason.trim())
-      return fail('A reason is required. Justin sees it with the plan.');
+      return fail('A reason is required. The coach sees it with the plan.');
     return mutate((d, who) => {
       const deny = roleOnly(who, 'Doctor', 'review plans');
       if (deny) return deny;
       const c = client(d, id);
       const v = c && latestVersion(c);
-      if (!c || !v || c.plan.status !== 'With Dr Ngoie')
+      if (!c || !v || c.plan.status !== 'With the doctor')
         return fail('This plan is not waiting for review.');
       v.decision = decision;
       v.reason = reason.trim() || undefined;
@@ -426,7 +426,7 @@ export const act = {
         `${decision === 'Amend' ? 'Asked for amendments to' : 'Rejected'} plan version ${v.n}`,
       );
       return ok(
-        `${decision === 'Amend' ? 'Returned for amendment' : 'Rejected'}. Justin is notified`,
+        `${decision === 'Amend' ? 'Returned for amendment' : 'Rejected'}. The coach is notified`,
       );
     });
   },
@@ -455,7 +455,7 @@ export const act = {
     });
   },
 
-  /* P5 · Review call */
+  /* Review call */
   bookReviewCall(id: string, at: string): Result {
     return mutate((d, who) => {
       const c = client(d, id);
@@ -508,7 +508,7 @@ export const act = {
     });
   },
 
-  /* P6 · Coaching track */
+  /* Coaching track */
   bookSession(id: string, kind: Session['kind'], at: string): Result {
     if (!at) return fail('Choose a date and time.');
     return mutate((d, who) => {
@@ -517,9 +517,9 @@ export const act = {
       if (c.discovery.outcome !== 'Proceed')
         return fail('Sessions start once the client proceeds.');
       if (kind === 'Lifestyle' && who.role === 'Doctor')
-        return fail('Lifestyle sessions are Danielle’s.');
+        return fail('Lifestyle sessions are the lifestyle coach’s.');
       if (kind === 'Preventative medicine' && who.role === 'Lifestyle')
-        return fail('Preventative medicine sessions are Justin’s.');
+        return fail('Preventative medicine sessions are the coach’s.');
       const by = kind === 'Lifestyle' ? danielle(d).name : justin(d).name;
       c.sessions.push({
         id: `S-${Date.now()}`,
@@ -577,8 +577,8 @@ export const act = {
         urgency,
         status: 'Open',
       });
-      log(d, who, id, `Raised a ${urgency.toLowerCase()} medical concern for Dr Ngoie`);
-      return ok('Sent to Dr Ngoie');
+      log(d, who, id, `Raised a ${urgency.toLowerCase()} medical concern for the doctor`);
+      return ok('Sent to the doctor');
     });
   },
   answerConcern(id: string, cid: string, response: string): Result {
@@ -689,7 +689,7 @@ export function tasksFor(s: State, who?: Practitioner): Task[] {
             ? `Revise the plan for ${c.name}`
             : `Write findings for ${c.name}`,
           c.plan.status === 'Returned'
-            ? `Dr Ngoie: ${latestVersion(c)?.reason ?? ''}`
+            ? `The doctor: ${latestVersion(c)?.reason ?? ''}`
             : 'Results and raw lab data arrived',
           'plan',
           c.results.arrivedAt ?? c.intakeAt,
@@ -707,12 +707,12 @@ export function tasksFor(s: State, who?: Practitioner): Task[] {
         );
     }
     if (who.role === 'Doctor') {
-      if (c.tests.status === 'Awaiting Dr Ngoie')
+      if (c.tests.status === 'Awaiting the doctor')
         t(
           c,
           'tests',
           `Approve tests for ${c.name}`,
-          `${c.tests.ids.length} tests picked by Justin`,
+          `${c.tests.ids.length} tests picked by the coach`,
           'tests',
           c.discovery.at ?? c.intakeAt,
           'warning',

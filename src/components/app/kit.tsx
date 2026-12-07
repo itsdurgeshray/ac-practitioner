@@ -41,12 +41,12 @@ const TONES: Record<string, Tone> = {
   Coaching: 'success',
   'Not proceeding': 'neutral',
   Draft: 'neutral',
-  'Awaiting Dr Ngoie': 'warning',
+  'Awaiting the doctor': 'warning',
   Quoted: 'info',
   Paid: 'success',
   Waiting: 'neutral',
   Arrived: 'success',
-  'With Dr Ngoie': 'info',
+  'With the doctor': 'info',
   Returned: 'danger',
   Approved: 'success',
   Accepted: 'success',
@@ -144,6 +144,10 @@ export function TextLink({
   );
 }
 
+/* The line icons are drawn very light; a stroke in the same colour brings them to the weight of the rest of the UI */
+export const THICK =
+  '[&_path]:stroke-current [&_path]:[stroke-width:8] [&_circle]:stroke-current [&_circle]:[stroke-width:8]';
+
 export function IcoTile({
   name,
   size = 'md',
@@ -174,7 +178,7 @@ export function IcoTile({
         className,
       )}
     >
-      <Ico name={name} />
+      <Ico name={name} className={THICK} />
     </span>
   );
 }
@@ -396,7 +400,10 @@ export function Alert({
         className,
       )}
     >
-      <Ico name={icon ?? ALERT_ICON[tone]} className={cn('mt-0.5 text-[20px]', ALERT_TEXT[tone])} />
+      <Ico
+        name={icon ?? ALERT_ICON[tone]}
+        className={cn('mt-0.5 text-[20px]', THICK, ALERT_TEXT[tone])}
+      />
       <div className="min-w-0 flex-1">
         <b className="block font-medium">{title}</b>
         {children && <p className="text-ink-2 mt-0.5">{children}</p>}
