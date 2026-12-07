@@ -1242,26 +1242,11 @@ function RxDialog({
           />
           <DialogBody>
             <Field label="Medication" htmlFor="rx-i">
-              <NativeSelect
-                id="rx-i"
+              <MedSearch
+                items={s.inventory.filter((i) => i.kind !== 'Supplement')}
                 value={itemId}
-                onChange={(e) => (setItemId(e.target.value), setError(undefined))}
-              >
-                <option value="" disabled>
-                  Select
-                </option>
-                {['Compounded', 'Peptide', 'Scheduled'].map((k) => (
-                  <optgroup key={k} label={k}>
-                    {s.inventory
-                      .filter((i) => i.kind === k)
-                      .map((i) => (
-                        <option key={i.id} value={i.id}>
-                          {i.name}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </NativeSelect>
+                onChange={(v) => (setItemId(v), setError(undefined))}
+              />
             </Field>
             <Field label="Dose" htmlFor="rx-d">
               <Input
@@ -2025,5 +2010,86 @@ function NotesTab({ c }: { c: Client }) {
         )}
       </CardContent>
     </Card>
+  );
+}
+
+/* Type-ahead medication picker: matches name or kind as you type, arrows and Enter to pick */
+function MedSearch({
+  items,
+  value,
+  onChange,
+}: {
+  items: State['inventory'];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  const picked = items.find((i) => i.id === value);
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const text = open ? q : (picked?.name ?? q);
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list = items
+    .filter((i) => terms.every((t) => `${i.name} ${i.kind} ${i.form}`.toLowerCase().includes(t)))
+    .sort((a, b) => {
+      const t = terms[0] ?? '';
+      return Number(!a.name.toLowerCase().startsWith(t)) - Number(!b.name.toLowerCase().startsWith(t));
+    })
+    .slice(0, 8);
+  const pick = (id: string) => {
+    onChange(id);
+    setQ(items.find((i) => i.id === id)?.name ?? '');
+    setOpen(false);
+  };
+  return (
+    <div>
+      <Input
+        id="rx-i"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="rx-list"
+        autoComplete="off"
+        placeholder="Start typing a medication"
+        value={text}
+        onFocus={() => (setQ(picked?.name ?? q), setOpen(true), setHi(0))}
+        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onChange={(e) => (setQ(e.target.value), setOpen(true), setHi(0), value && onChange(''))}
+        onKeyDown={(e) => {
+          if (!open) return;
+          if (e.key === 'ArrowDown') (e.preventDefault(), setHi((h) => Math.min(h + 1, list.length - 1)));
+          else if (e.key === 'ArrowUp') (e.preventDefault(), setHi((h) => Math.max(h - 1, 0)));
+          else if (e.key === 'Enter' && list[hi]) (e.preventDefault(), pick(list[hi].id));
+          else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), setOpen(false));
+        }}
+      />
+      {open && (
+        <div
+          id="rx-list"
+          role="listbox"
+          className="mt-1 max-h-[232px] overflow-y-auto rounded-8 border border-line bg-surface p-1 shadow-e2"
+        >
+          {list.length === 0 ? (
+            <div className="px-3 py-2 text-14 text-ink-3">No medication matches “{q}”.</div>
+          ) : (
+            list.map((i, n) => (
+              <div
+                key={i.id}
+                role="option"
+                tabIndex={-1}
+                aria-selected={n === hi}
+                onMouseDown={(e) => (e.preventDefault(), pick(i.id))}
+                onMouseEnter={() => setHi(n)}
+                className={`flex cursor-pointer items-center justify-between gap-3 rounded-6 px-3 py-2 text-14 ${n === hi ? 'bg-muted' : ''}`}
+              >
+                <span className="text-ink">{i.name}</span>
+                <span className="text-12 text-ink-3">
+                  {i.kind} · {i.form}
+                </span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+    </div>
   );
 }
